@@ -22,8 +22,8 @@ Creating a new thread for every short task is simple, but the cost of creating a
 Requires Linux or WSL2, GCC and Make. Python 3 is needed for the dashboard, and Matplotlib only for charts.
 
 ```bash
-git clone https://github.com/Shaariff53/posix-thread-pool.git
-cd posix-thread-pool
+git clone https://github.com/Shaariff53/POSIX-Thread-Pool-Library-C.git
+cd POSIX-Thread-Pool-Library-C
 make all
 make test
 ./build/demo_basic       # fixed pool
