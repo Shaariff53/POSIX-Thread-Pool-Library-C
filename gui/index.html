@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThreadPool Library – Live Dashboard</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --line: #d6dde8; --text: #14213d; --muted: #5b6b82;
+    --navy: #1f3a5f; --blue: #2e6da4; --green: #2f7d4f; --amber: #b7791f; --red: #b83232;
+    --mono: "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  header { background: var(--navy); color: #fff; padding: 14px 26px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header .meta { font-size: 12.5px; color: #c9d8ec; }
+  .status { font-size: 13px; padding: 5px 12px; border-radius: 14px; background: rgba(255,255,255,.12); }
+  .status.on { background: #2f7d4f; }
+  main { display: grid; grid-template-columns: 330px 1fr; gap: 18px; padding: 18px 26px; max-width: 1500px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--navy); border-bottom: 1px solid var(--line); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 small { text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 400; }
+  label { display: flex; justify-content: space-between; align-items: center; margin: 7px 0; color: var(--muted); }
+  input[type=number], select { width: 110px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+  .seg { display: flex; border: 1px solid var(--navy); border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+  .seg button { flex: 1; border: 0; border-radius: 0; background: #fff; color: var(--navy); margin: 0; }
+  .seg button.active { background: var(--navy); color: #fff; }
+  button { font: inherit; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--navy); background: #fff; color: var(--navy); cursor: pointer; margin: 3px 0; }
+  button.primary { background: var(--navy); color: #fff; }
+  button.danger { border-color: var(--red); color: var(--red); }
+  button:hover { filter: brightness(.95); }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .tiles { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 1350px) { .tiles { grid-template-columns: repeat(5, 1fr); } }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .tile .v { font-size: 22px; font-weight: 700; color: var(--navy); font-family: var(--mono); }
+  .tile .k { font-size: 10.5px; white-space: nowrap; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .workers, .queue { display: flex; flex-wrap: wrap; gap: 7px; min-height: 48px; }
+  .w { width: 58px; height: 52px; border-radius: 8px; border: 2px solid; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600; transition: all .2s; }
+  .w b { font-size: 13px; }
+  .w.busy { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .w.idle { background: #e9f6ee; border-color: var(--green); color: var(--green); }
+  .w.empty { background: #fafbfc; border: 2px dashed #c3ccd8; color: #a0aab8; }
+  .q { width: 22px; height: 30px; border-radius: 4px; border: 1px solid #c3ccd8; background: #fafbfc; transition: background .2s; }
+  .q.full { background: var(--amber); border-color: var(--amber); }
+  .bar { height: 14px; background: #eef1f6; border-radius: 7px; overflow: hidden; margin-top: 6px; }
+  .bar div { height: 100%; background: var(--amber); transition: width .2s; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+  canvas { width: 100%; height: 230px; display: block; }
+  .log { font-family: var(--mono); font-size: 12px; max-height: 210px; overflow-y: auto; line-height: 1.55; }
+  .log div { border-bottom: 1px dashed #edf0f4; padding: 1px 0; }
+  .log .t { color: var(--muted); margin-right: 8px; }
+  .log .up { color: var(--green); } .log .down { color: var(--blue); } .log .warn { color: var(--amber); } .log .err { color: var(--red); }
+  pre.console { background: #0f172a; color: #e2e8f0; font-family: var(--mono); font-size: 12px; padding: 12px 14px; border-radius: 8px; max-height: 360px; overflow: auto; margin: 10px 0 0; white-space: pre; }
+  .runs { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ThreadPool Library &ndash; Live Dashboard</h1>
+    <div class="meta">Operating Systems project: Shaariff Mujtaba Bhatti &middot; Aliza Ibrar &middot; Laiba Tahir</div>
+  </div>
+  <div class="status" id="status">No pool</div>
+</header>
+
+<main>
+  <aside>
+    <div class="card">
+      <h2>1. Create a pool</h2>
+      <div class="seg"><button id="m-fixed" class="active" onclick="setMode('fixed')">Fixed</button><button id="m-dynamic" onclick="setMode('dynamic')">Dynamic</button></div>
+      <div id="fixed-opts"><label>Worker threads <input type="number" id="threads" value="4" min="1" max="64"></label></div>
+      <div id="dyn-opts" style="display:none">
+        <label>Min threads <input type="number" id="min" value="2" min="1" max="64"></label>
+        <label>Max threads <input type="number" id="max" value="8" min="1" max="64"></label>
+      </div>
+      <label>Queue capacity <input type="number" id="cap" value="16" min="1" max="100000"></label>
+      <button class="primary" style="width:100%" onclick="safe(() => createPool())">Create pool</button>
+      <div class="row">
+        <button class="danger" onclick="safe(() => destroyPool(true))" title="threadpool_destroy(pool, 1)">Destroy (graceful)</button>
+        <button class="danger" onclick="safe(() => destroyPool(false))" title="threadpool_destroy(pool, 0)">Destroy (immediate)</button>
+      </div>
+      <div class="hint">Graceful runs every queued task first; immediate drops queued tasks but lets running ones finish.</div>
+    </div>
+
+    <div class="card">
+      <h2>2. Submit work</h2>
+      <label>Number of tasks <input type="number" id="count" value="50" min="1" max="100000"></label>
+      <label>Task duration (ms) <input type="number" id="ms" value="120" min="0" max="5000"></label>
+      <label>Task type <select id="kind"><option value="io">I/O (sleep)</option><option value="cpu">CPU (busy loop)</option></select></label>
+      <button class="primary" style="width:100%" onclick="safe(() => submit(true))" title="threadpool_submit(): waits while the queue is full">Submit burst (blocking)</button>
+      <button style="width:100%" onclick="safe(() => submit(false))" title="threadpool_try_submit(): fails immediately if the queue is full">Try-submit (non-blocking)</button>
+      <div class="hint">Presets:</div>
+      <div class="row">
+        <button onclick="safe(() => preset('dyn'))" title="Same as demo_dynamic">Dynamic burst</button>
+        <button onclick="safe(() => preset('overload'))">Overload queue</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Run project programs</h2>
+      <div class="runs">
+        <button onclick="run('demo_basic')">demo_basic</button>
+        <button onclick="run('demo_dynamic')">demo_dynamic</button>
+        <button onclick="run('tests')">Unit tests</button>
+        <button onclick="run('benchmark_cpu_tiny')">Benchmark cpu_tiny</button>
+        <button onclick="run('benchmark_cpu_heavy')">Benchmark cpu_heavy</button>
+      </div>
+      <div class="hint">Runs the compiled C programs from build/ and shows their output below the dashboard.</div>
+    </div>
+  </aside>
+
+  <section>
+    <div class="tiles">
+      <div class="tile"><div class="k">Threads</div><div class="v" id="t-threads">–</div></div>
+      <div class="tile"><div class="k">Busy</div><div class="v" id="t-busy">–</div></div>
+      <div class="tile"><div class="k">Idle</div><div class="v" id="t-idle">–</div></div>
+      <div class="tile"><div class="k">Queue</div><div class="v" id="t-queue">–</div></div>
+      <div class="tile"><div class="k">Submitted</div><div class="v" id="t-sub">–</div></div>
+      <div class="tile"><div class="k">Completed</div><div class="v" id="t-done">–</div></div>
+      <div class="tile"><div class="k">Peak queue</div><div class="v" id="t-peak">–</div></div>
+      <div class="tile"><div class="k">Rejected</div><div class="v" id="t-rej">–</div></div>
+      <div class="tile"><div class="k">Throughput /s</div><div class="v" id="t-tput">–</div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Worker threads <small id="w-caption"></small></h2>
+        <div class="workers" id="workers"></div>
+        <div class="legend"><span style="--c:var(--navy)">busy (running a task)</span><span style="--c:#9fd3b2">idle (waiting on not_empty)</span><span style="--c:#dfe4ea">free slot (dynamic max)</span></div>
+      </div>
+      <div class="card">
+        <h2>Bounded task queue <small id="q-caption"></small></h2>
+        <div class="queue" id="queue"></div>
+        <div class="bar"><div id="qbar" style="width:0"></div></div>
+        <div class="legend"><span style="--c:var(--amber)">waiting task</span><span style="--c:#dfe4ea">free slot</span><span style="--c:#fff" id="blocked-note"></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live timeline <small>last 60 seconds</small></h2>
+      <canvas id="chart" width="1100" height="230"></canvas>
+      <div class="legend"><span style="--c:var(--navy)">threads</span><span style="--c:var(--green)">busy</span><span style="--c:var(--amber)">queue length</span></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h2>Event log</h2><div class="log" id="log"></div></div>
+      <div class="card"><h2>How it works</h2>
+        <div class="hint" style="font-size:13px;color:var(--text);line-height:1.55">
+          This page drives a <b>real</b> pool from <code>src/threadpool.c</code> running in the C program <code>build/gui_engine</code>.
+          Blocking submits use <code>threadpool_submit()</code> in a producer thread, so when the queue is full the producer sleeps on
+          <code>not_full</code> (back-pressure). Try-submit uses <code>threadpool_try_submit()</code> and counts rejections.
+          Statistics come from <code>threadpool_get_stats()</code> every 250 ms. In dynamic mode the manager thread adds workers when
+          &ge; 2 tasks wait and all are busy, and retires idle workers after ~500 ms.
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="run-card" style="display:none">
+      <h2>Program output <small id="run-caption"></small></h2>
+      <pre class="console" id="run-out"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+let mode = 'fixed', last = null, history = [], lastDone = 0, lastT = 0, tput = 0;
+const $ = id => document.getElementById(id);
+
+async function api(path, body, timeoutMs = 10000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  const opt = { signal: ctl.signal };
+  if (body !== undefined) Object.assign(opt, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  try {
+    const r = await fetch(path, opt);
+    return await r.json();
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? 'no reply from the GUI server (timed out)' : 'GUI server not reachable - start it with "make gui"');
+  } finally { clearTimeout(timer); }
+}
+async function safe(fn) { try { await fn(); } catch (e) { log(e.message, 'err'); } }
+function log(msg, cls = '') {
+  const d = document.createElement('div');
+  d.innerHTML = `<span class="t">${new Date().toLocaleTimeString()}</span><span class="${cls}"></span>`;
+  d.lastChild.textContent = msg;
+  $('log').prepend(d);
+  while ($('log').children.length > 200) $('log').lastChild.remove();
+}
+function setMode(m) {
+  mode = m;
+  $('m-fixed').classList.toggle('active', m === 'fixed');
+  $('m-dynamic').classList.toggle('active', m === 'dynamic');
+  $('fixed-opts').style.display = m === 'fixed' ? '' : 'none';
+  $('dyn-opts').style.display = m === 'dynamic' ? '' : 'none';
+}
+async function createPool() {
+  const body = { mode, threads: +$('threads').value, min: +$('min').value, max: +$('max').value, capacity: +$('cap').value };
+  const r = await api('/api/create', body);
+  if (!r.ok) return log('Create failed: ' + r.error, 'err');
+  history = []; last = null; lastDone = 0; lastT = 0;
+  log(mode === 'fixed' ? `threadpool_create(${r.current_threads}, ${r.queue_capacity})`
+                       : `threadpool_create_dynamic(${r.min_threads}, ${r.max_threads}, ${r.queue_capacity})`, 'up');
+}
+async function destroyPool(finish) {
+  if (!last || !last.active) return log('No pool to destroy - create one first', 'warn');
+  log(`threadpool_destroy(pool, ${finish ? 1 : 0}) ${finish ? '(graceful: draining queue...)' : '(immediate)'}`, 'warn');
+  const r = await api('/api/destroy', { finish }, 60000);
+  if (!r.ok) return log(r.error, 'err');
+  log(`Pool destroyed (${r.destroyed}); all threads joined, memory freed`, 'down');
+}
+async function submit(blocking) {
+  const body = { count: +$('count').value, ms: +$('ms').value, kind: $('kind').value, blocking };
+  const r = await api('/api/submit', body);
+  if (!r.ok) return log(r.error, 'err');
+  if (blocking) log(`Producer submitting ${body.count} × ${body.ms} ms ${body.kind} tasks (threadpool_submit)`);
+  else log(`try_submit: ${r.accepted} accepted, ${r.rejected_now} rejected (queue full)`, r.rejected_now ? 'warn' : '');
+}
+async function preset(p) {
+  if (p === 'dyn') { setMode('dynamic'); $('min').value = 2; $('max').value = 8; $('cap').value = 64; $('count').value = 50; $('ms').value = 120; $('kind').value = 'io'; }
+  else { setMode('fixed'); $('threads').value = 2; $('cap').value = 8; $('count').value = 40; $('ms').value = 200; $('kind').value = 'io'; }
+  await createPool();
+  await submit(true);
+  if (p === 'overload') setTimeout(() => safe(() => submit(false)), 400);
+}
+let running = false;
+async function run(program) {
+  if (running) return log('A program is already running - please wait for it to finish', 'warn');
+  running = true;
+  document.querySelectorAll('.runs button').forEach(b => b.disabled = true);
+  $('run-card').style.display = '';
+  $('run-out').textContent = 'Running, please wait...';
+  $('run-card').scrollIntoView({ behavior: 'smooth' });
+  const t0 = performance.now();
+  const tick = setInterval(() => { $('run-caption').textContent = `running ${program} ... ${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 100);
+  try {
+    const r = await api('/api/run', { program }, 200000);
+    $('run-caption').textContent = `$ ${r.command}   (exit code ${r.exit_code}, ${((performance.now() - t0) / 1000).toFixed(1)} s)`;
+    $('run-out').textContent = r.output;
+    log(`Ran ${program}: exit code ${r.exit_code}`, r.exit_code === 0 ? '' : 'err');
+  } catch (e) {
+    $('run-caption').textContent = `${program} failed`;
+    $('run-out').textContent = 'Error: ' + e.message;
+    log(`${program}: ${e.message}`, 'err');
+  } finally {
+    clearInterval(tick); running = false;
+    document.querySelectorAll('.runs button').forEach(b => b.disabled = false);
+  }
+}
+
+function render(s) {
+  const on = s.active;
+  $('status').textContent = on ? `${s.mode} pool · running` : 'No pool';
+  $('status').classList.toggle('on', !!on);
+  const set = (id, v) => $(id).textContent = on ? v : '–';
+  set('t-threads', s.current_threads); set('t-busy', s.busy_workers); set('t-idle', s.idle_workers);
+  set('t-queue', on ? `${s.queue_length}/${s.queue_capacity}` : ''); set('t-sub', s.tasks_submitted);
+  set('t-done', s.tasks_completed); set('t-peak', s.peak_queue_length); set('t-rej', s.rejected);
+  set('t-tput', Math.round(tput));
+
+  // worker slots
+  const W = $('workers'); W.innerHTML = '';
+  if (on) {
+    const slots = s.mode === 'dynamic' ? s.max_threads : s.current_threads;
+    for (let i = 0; i < slots; i++) {
+      const d = document.createElement('div');
+      const cls = i < s.busy_workers ? 'busy' : (i < s.current_threads ? 'idle' : 'empty');
+      d.className = 'w ' + cls;
+      d.innerHTML = `<b>W${i}</b>${cls === 'empty' ? 'free' : cls}`;
+      W.appendChild(d);
+    }
+    $('w-caption').textContent = s.mode === 'dynamic' ? `${s.current_threads} alive · min ${s.min_threads} / max ${s.max_threads}` : `${s.current_threads} fixed workers`;
+  } else $('w-caption').textContent = '';
+
+  // queue
+  const Q = $('queue'); Q.innerHTML = '';
+  if (on) {
+    const shown = Math.min(s.queue_capacity, 64);
+    const filled = Math.round(s.queue_length * shown / s.queue_capacity);
+    for (let i = 0; i < shown; i++) { const d = document.createElement('div'); d.className = 'q' + (i < filled ? ' full' : ''); Q.appendChild(d); }
+    $('qbar').style.width = (100 * s.queue_length / s.queue_capacity) + '%';
+    $('q-caption').textContent = `${s.queue_length} of ${s.queue_capacity} slots used` + (s.queue_capacity > 64 ? ' (scaled)' : '');
+    const full = s.queue_length >= s.queue_capacity && s.producers_running > 0;
+    $('blocked-note').textContent = full ? 'QUEUE FULL – producer blocked on not_full' : '';
+  } else { $('qbar').style.width = 0; $('q-caption').textContent = ''; $('blocked-note').textContent = ''; }
+}
+
+function events(prev, s) {
+  if (!prev || !prev.active || !s.active) return;
+  if (s.current_threads > prev.current_threads) log(`Manager scaled UP: ${prev.current_threads} → ${s.current_threads} workers`, 'up');
+  if (s.current_threads < prev.current_threads) log(`Manager retired idle worker: ${prev.current_threads} → ${s.current_threads}`, 'down');
+  if (s.queue_length >= s.queue_capacity && prev.queue_length < prev.queue_capacity) log('Queue full – submitters now wait on not_full (back-pressure)', 'warn');
+  if (s.tasks_completed === s.tasks_submitted && prev.tasks_completed !== prev.tasks_submitted) log(`All ${s.tasks_completed} tasks completed`, 'up');
+}
+
+function drawChart() {
+  const c = $('chart'), g = c.getContext('2d');
+  const W = c.width = c.clientWidth * devicePixelRatio, H = c.height = 230 * devicePixelRatio;
+  g.scale(devicePixelRatio, devicePixelRatio);
+  const w = W / devicePixelRatio, h = 230, L = 36, B = 22, T = 10;
+  g.clearRect(0, 0, w, h);
+  const now = performance.now(), span = 60000;
+  const pts = history.filter(p => now - p.t <= span);
+  const maxY = Math.max(4, ...pts.map(p => Math.max(p.threads, p.queue, p.busy)));
+  g.strokeStyle = '#e6eaf0'; g.fillStyle = '#8391a7'; g.font = '11px sans-serif'; g.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = T + (h - T - B) * i / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(w - 6, y); g.stroke();
+    g.fillText(Math.round(maxY * (1 - i / 4)), 6, y + 4);
+  }
+  for (let s = 0; s <= 60; s += 10) { const x = L + (w - L - 6) * (1 - s / 60); g.fillText(s ? `-${s}s` : 'now', x - 12, h - 6); }
+  const line = (key, col) => {
+    g.strokeStyle = col; g.lineWidth = 2.2; g.beginPath();
+    pts.forEach((p, i) => { const x = L + (w - L - 6) * (1 - (now - p.t) / span), y = T + (h - T - B) * (1 - p[key] / maxY); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke();
+  };
+  line('queue', '#b7791f'); line('busy', '#2f7d4f'); line('threads', '#1f3a5f');
+}
+
+async function poll() {
+  try {
+    const s = await api('/api/stats');
+    const t = performance.now();
+    if (s.active) {
+      if (lastT) { const inst = (s.tasks_completed - lastDone) * 1000 / (t - lastT); tput = tput * 0.6 + inst * 0.4; }
+      lastDone = s.tasks_completed; lastT = t;
+      history.push({ t, threads: s.current_threads, busy: s.busy_workers, queue: s.queue_length });
+      if (history.length > 400) history.shift();
+    } else { tput = 0; lastT = 0; }
+    events(last, s);
+    render(s); last = s;
+  } catch (e) { $('status').textContent = 'Server not reachable'; $('status').classList.remove('on'); }
+  drawChart();
+}
+if (location.protocol === 'file:') {
+  document.body.insertAdjacentHTML('afterbegin', '<div style="background:#b83232;color:#fff;padding:12px 26px;font-weight:600">This page was opened as a file. Start the GUI with <code style="background:#fff2;padding:1px 6px">make gui</code> in the project folder and use http://127.0.0.1:8090</div>');
+}
+setInterval(poll, 250);
+poll();
+log('GUI ready. Create a pool, then submit work.');
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+=== Dynamic Thread Pool Live Dashboard Demo ===
+Config: min_threads=2, max_threads=8, queue_capacity=64
+
+Time(ms)| Threads | Busy | Idle | Queue | Submitted | Completed | PeakQ | Phase
+--------+---------+------+------+-------+-----------+-----------+-------+----------------
+      0 |       2 |    0 |    2 |     0 |         0 |         0 |     0 | Idle baseline
+    200 |       2 |    0 |    2 |     0 |         0 |         0 |     0 | Idle baseline
+    400 |       2 |    0 |    2 |    50 |        50 |         0 |    50 | Processing burst
+    600 |       4 |    4 |    0 |    43 |        50 |         3 |    50 | Growing/Busy
+    801 |       6 |    6 |    0 |    32 |        50 |        12 |    50 | Growing/Busy
+   1002 |       8 |    8 |    0 |    20 |        50 |        22 |    50 | Growing/Busy
+   1202 |       8 |    8 |    0 |     6 |        50 |        36 |    50 | Growing/Busy
+   1402 |       8 |    0 |    8 |     0 |        50 |        50 |    50 | Shrinking idle
+   1602 |       8 |    0 |    8 |     0 |        50 |        50 |    50 | Shrinking idle
+   1803 |       7 |    0 |    7 |     0 |        50 |        50 |    50 | Shrinking idle
+   2004 |       6 |    0 |    6 |     0 |        50 |        50 |    50 | Shrinking idle
+   2204 |       5 |    0 |    5 |     0 |        50 |        50 |    50 | Shrinking idle
+   2404 |       4 |    0 |    4 |     0 |        50 |        50 |    50 | Shrinking idle
+   2605 |       3 |    0 |    3 |     0 |        50 |        50 |    50 | Shrinking idle
+   2805 |       2 |    0 |    2 |     0 |        50 |        50 |    50 | Back to min
+   3006 |       2 |    0 |    2 |     0 |        50 |        50 |    50 | Back to min
+
+Dynamic pool finished all 50 tasks, scaled up and back down cleanly.

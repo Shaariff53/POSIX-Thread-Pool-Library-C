@@ -1,0 +1,19 @@
+# Build output
+build/
+*.o
+*.a
+*.so
+*.out
+
+# Generated benchmark data (a reference copy is in samples/)
+/results.csv
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

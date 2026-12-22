@@ -1,0 +1,17 @@
+$ make asan
+gcc -std=c11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -Iinclude \
+	src/threadpool.c tests/tests.c -pthread -fsanitize=address,undefined -o build/tests_asan
+./build/tests_asan
+=== Running Thread Pool Unit & Edge-Case Tests ===
+[PASS] test_invalid_inputs
+[PASS] test_immediate_destroy
+[PASS] test_all_tasks_exactly_once (100,000 tasks)
+[PASS] test_single_and_many_threads
+[PASS] test_queue_capacity_one
+[PASS] test_submit_after_shutdown
+[PASS] test_destroy_modes (finish_pending=1 and 0)
+[PASS] test_nested_submissions
+[PASS] test_multiple_waits
+[PASS] test_dynamic_resizing (grew >2 and shrank back to 2)
+
+All 10 test suites PASSED!

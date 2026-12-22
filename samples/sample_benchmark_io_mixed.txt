@@ -1,0 +1,50 @@
+=== Thread Pool vs Thread-Per-Request Benchmark (repeats=5) ===
+Workload   | Method             | Pool |  Tasks |      Avg Time |  Tasks / sec |   Avg / Task
+-----------+--------------------+------+--------+---------------+--------------+-------------
+io         | thread_per_request |    0 |    100 |     32.685 ms |       3059.5 |   326.850 us
+io         | threadpool         |    2 |    100 |    159.580 ms |        626.6 |  1595.803 us
+io         | threadpool         |    4 |    100 |     81.335 ms |       1229.5 |   813.350 us
+io         | threadpool         |    8 |    100 |     43.742 ms |       2286.1 |   437.422 us
+io         | threadpool         |   16 |    100 |     27.313 ms |       3661.3 |   273.125 us
+io         | thread_per_request |    0 |   1000 |    244.800 ms |       4085.0 |   244.800 us
+io         | threadpool         |    2 |   1000 |   1571.798 ms |        636.2 |  1571.798 us
+io         | threadpool         |    4 |   1000 |    786.922 ms |       1270.8 |   786.922 us
+io         | threadpool         |    8 |   1000 |    395.228 ms |       2530.2 |   395.228 us
+io         | threadpool         |   16 |   1000 |    201.360 ms |       4966.2 |   201.360 us
+io         | thread_per_request |    0 |  10000 |   2233.899 ms |       4476.5 |   223.390 us
+io         | threadpool         |    2 |  10000 |  15933.128 ms |        627.6 |  1593.313 us
+io         | threadpool         |    4 |  10000 |   7919.534 ms |       1262.7 |   791.953 us
+io         | threadpool         |    8 |  10000 |   3957.062 ms |       2527.1 |   395.706 us
+io         | threadpool         |   16 |  10000 |   1984.124 ms |       5040.0 |   198.412 us
+io         | thread_per_request |    0 |  50000 |   7191.502 ms |       6952.7 |   143.830 us
+io         | threadpool         |    2 |  50000 |  79686.670 ms |        627.5 |  1593.733 us
+io         | threadpool         |    4 |  50000 |  39660.826 ms |       1260.7 |   793.217 us
+io         | threadpool         |    8 |  50000 |  19734.557 ms |       2533.6 |   394.691 us
+io         | threadpool         |   16 |  50000 |   9837.863 ms |       5082.4 |   196.757 us
+
+Results saved to results.csv
+=== Thread Pool vs Thread-Per-Request Benchmark (repeats=5) ===
+Workload   | Method             | Pool |  Tasks |      Avg Time |  Tasks / sec |   Avg / Task
+-----------+--------------------+------+--------+---------------+--------------+-------------
+mixed      | thread_per_request |    0 |    100 |     29.544 ms |       3384.8 |   295.435 us
+mixed      | threadpool         |    2 |    100 |     55.843 ms |       1790.7 |   558.430 us
+mixed      | threadpool         |    4 |    100 |     29.031 ms |       3444.5 |   290.314 us
+mixed      | threadpool         |    8 |    100 |     21.305 ms |       4693.8 |   213.047 us
+mixed      | threadpool         |   16 |    100 |     11.129 ms |       8985.8 |   111.287 us
+mixed      | thread_per_request |    0 |   1000 |    169.232 ms |       5909.1 |   169.232 us
+mixed      | threadpool         |    2 |   1000 |    554.927 ms |       1802.0 |   554.927 us
+mixed      | threadpool         |    4 |   1000 |    273.709 ms |       3653.5 |   273.709 us
+mixed      | threadpool         |    8 |   1000 |    137.446 ms |       7275.6 |   137.446 us
+mixed      | threadpool         |   16 |   1000 |     70.649 ms |      14154.6 |    70.649 us
+mixed      | thread_per_request |    0 |  10000 |   1273.721 ms |       7851.0 |   127.372 us
+mixed      | threadpool         |    2 |  10000 |   5598.436 ms |       1786.2 |   559.844 us
+mixed      | threadpool         |    4 |  10000 |   2774.310 ms |       3604.5 |   277.431 us
+mixed      | threadpool         |    8 |  10000 |   1378.297 ms |       7255.3 |   137.830 us
+mixed      | threadpool         |   16 |  10000 |    685.259 ms |      14593.0 |    68.526 us
+mixed      | thread_per_request |    0 |  50000 |   5865.666 ms |       8524.2 |   117.313 us
+mixed      | threadpool         |    2 |  50000 |  28081.423 ms |       1780.5 |   561.628 us
+mixed      | threadpool         |    4 |  50000 |  13900.037 ms |       3597.1 |   278.001 us
+mixed      | threadpool         |    8 |  50000 |   6896.467 ms |       7250.1 |   137.929 us
+mixed      | threadpool         |   16 |  50000 |   3416.933 ms |      14633.0 |    68.339 us
+
+Results saved to results.csv

@@ -1,0 +1,26 @@
+=== Basic Thread Pool Demo ===
+Creating pool with 4 workers and queue capacity 8...
+
+Hello from worker (tid=123576009082560): square( 1) =   1
+Hello from worker (tid=123576025867968): square( 2) =   4
+Hello from worker (tid=123576017475264): square( 3) =   9
+Hello from worker (tid=123576034260672): square( 4) =  16
+Hello from worker (tid=123576009082560): square( 5) =  25
+Hello from worker (tid=123576017475264): square( 7) =  49
+Hello from worker (tid=123576025867968): square( 6) =  36
+Hello from worker (tid=123576034260672): square( 8) =  64
+Hello from worker (tid=123576009082560): square( 9) =  81
+Hello from worker (tid=123576034260672): square(12) = 144
+Hello from worker (tid=123576017475264): square(10) = 100
+Hello from worker (tid=123576025867968): square(11) = 121
+
+Pool Stats After Completion:
+  Threads alive     : 4
+  Tasks submitted   : 12
+  Tasks completed   : 12
+  Peak queue length : 8
+
+Verified results:
+  1^2=1, 2^2=4, 3^2=9, 4^2=16, 5^2=25, 6^2=36, 7^2=49, 8^2=64, 9^2=81, 10^2=100, 11^2=121, 12^2=144
+
+Pool destroyed cleanly.
